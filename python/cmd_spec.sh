@@ -10,6 +10,7 @@ lower() {
 
 CREATE_PYTHON_DESCRIPTION="Create a Python project using a hello-world matrix example"
 CREATE_PYTHON_FLAGS=(
+  "backend,b,Choose local or slurm,local|slurm,local"
   "name,n,Project name,-,-"
   "push,p,Push to GitHub,0|1,1"
 )

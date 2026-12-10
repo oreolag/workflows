@@ -90,6 +90,7 @@ for field in "" ${mandatory_flags//,/ }; do
 done
 
 # assign flags
+backend=${V[backend]:-local}
 name=${V[name]}
 push=${V[push]}
 
@@ -129,7 +130,12 @@ mkdir -p "$PROJECTS_PATH/$SUBCOMMAND/$name" || exit 1
 [[ -f "$PROJECTS_PATH/$SUBCOMMAND/$name/GITHUB_PUSH" ]] || echo "$push" > "$PROJECTS_PATH/$SUBCOMMAND/$name/GITHUB_PUSH"
 
 # copy the Python application template before the initial commit
-cp -r "$ODEV_PATH/templates/python/." "$PROJECTS_PATH/$SUBCOMMAND/$name/" || exit 1
+for template in "$ODEV_PATH/templates/python/"*; do
+  if [[ "$(basename "$template")" == "matrix.sbatch" && "$backend" != "slurm" ]]; then
+    continue
+  fi
+  cp -r "$template" "$PROJECTS_PATH/$SUBCOMMAND/$name/" || exit 1
+done
 
 # push to GitHub
 if [ "$push" = "1" ]; then
