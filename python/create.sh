@@ -129,13 +129,34 @@ mkdir -p "$PROJECTS_PATH/$SUBCOMMAND/$name" || exit 1
 # add GITHUB_PUSH
 [[ -f "$PROJECTS_PATH/$SUBCOMMAND/$name/GITHUB_PUSH" ]] || echo "$push" > "$PROJECTS_PATH/$SUBCOMMAND/$name/GITHUB_PUSH"
 
+# Record the selected backend explicitly.
+printf '%s\n' "$backend" > "$PROJECTS_PATH/$SUBCOMMAND/$name/BACKEND" || exit 1
+
 # copy the Python application template before the initial commit
 for template in "$ODEV_PATH/templates/python/"*; do
+  [[ "$(basename "$template")" == "config_spec_slurm.json" ]] && continue
   if [[ "$(basename "$template")" == "matrix.sbatch" && "$backend" != "slurm" ]]; then
     continue
   fi
   cp -r "$template" "$PROJECTS_PATH/$SUBCOMMAND/$name/" || exit 1
 done
+
+# Prepend Slurm questions to the application questions for this project only.
+if [[ "$backend" == "slurm" ]]; then
+  python3 - "$ODEV_PATH/templates/python/config_spec_slurm.json" \
+    "$PROJECTS_PATH/$SUBCOMMAND/$name/config_spec.json" <<'PYCONFIG' || exit 1
+import json
+from pathlib import Path
+import sys
+
+slurm_path, project_path = map(Path, sys.argv[1:])
+slurm_fields = json.loads(slurm_path.read_text())
+python_fields = json.loads(project_path.read_text())
+if slurm_fields.keys() & python_fields.keys():
+    sys.exit("Slurm and Python configuration definitions must have distinct names.")
+project_path.write_text(json.dumps({**slurm_fields, **python_fields}, indent=2) + "\n")
+PYCONFIG
+fi
 
 # push to GitHub
 if [ "$push" = "1" ]; then
