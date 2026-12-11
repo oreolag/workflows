@@ -130,7 +130,7 @@ mkdir -p "$PROJECTS_PATH/$SUBCOMMAND/$name" || exit 1
 [[ -f "$PROJECTS_PATH/$SUBCOMMAND/$name/GITHUB_PUSH" ]] || echo "$push" > "$PROJECTS_PATH/$SUBCOMMAND/$name/GITHUB_PUSH"
 
 # Record the selected backend explicitly.
-printf '%s\n' "$backend" > "$PROJECTS_PATH/$SUBCOMMAND/$name/BACKEND" || exit 1
+printf '%s\n' "$backend" > "$PROJECTS_PATH/$SUBCOMMAND/$name/BACKEND_NAME" || exit 1
 
 # copy the Python application template before the initial commit
 for template in "$ODEV_PATH/templates/python/"*; do
