@@ -73,6 +73,19 @@ fi
 # assign flags
 name=${V[name]}
 config=${V[config]}
+numa=${V[numa]:--}
+slurm=${V[slurm]:--}
+
+if [[ "$numa" != "-" && "$slurm" != "-" ]]; then
+  python3 "$ODEV_PATH/src/odev_messages.py" --error conflicting_flags -- "--numa" "--slurm"
+  exit 1
+fi
+
+# NUMA execution will be implemented in a separate development step.
+if [[ "$numa" != "-" ]]; then
+  echo "To be implemented"
+  exit 0
+fi
 
 # replace spaces with "_"
 name="${name// /_}"
@@ -134,5 +147,12 @@ for file in matrix.py "$config"; do
     exit 1
   fi
 done
+
+if [[ "$slurm" != "-" ]]; then
+  exec python3 "$ODEV_PATH/src/python_slurm_run.py" \
+    --config "$config" --mode "$slurm" \
+    --db "${CMDB_DB_FILE:-$CMDB_PATH/$hostname.yml}" \
+    --controllers "$CMDB_PATH/slurm.yml" --hostname "$hostname"
+fi
 
 exec .venv/bin/python matrix.py --config "$config"

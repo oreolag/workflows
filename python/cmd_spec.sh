@@ -31,7 +31,9 @@ DELETE_PYTHON_FLAGS_MANDATORY="name"
 RUN_PYTHON_DESCRIPTION="Run a Python project using its .venv and selected configuration"
 RUN_PYTHON_FLAGS=(
   "name,n,Project name,-,-"
+  "numa,,Run through Slurm on the current machine's NUMA index,-,-"
   "config,c,Configuration index,-,-"
+  "slurm,s,Choose srun or sbatch for execution on Slurm eligible workers,srun|sbatch,-"
 )
 RUN_PYTHON_FLAGS_MANDATORY="name,config"
 
