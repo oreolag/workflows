@@ -126,10 +126,10 @@ if not re.fullmatch(r"[0-9]+", index) or int(index) < 1:
     sys.exit(1)
 
 matches = []
-for path in Path.cwd().glob("config_*.json"):
+for path in Path("configs").glob("config_*.json"):
     match = re.fullmatch(r"config_([0-9]+)\.json", path.name)
     if path.is_file() and match and int(match[1]) == int(index):
-        matches.append(path.name)
+        matches.append(str(path))
 if not matches:
     print_message("file_not_found", f"configuration index {index}", error=True)
     sys.exit(1)

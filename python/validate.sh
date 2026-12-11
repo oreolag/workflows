@@ -101,7 +101,8 @@ trap 'exit 143' TERM
 sleep 1
 
 # create configuration
-cat > "$project_path/config_001.json" <<'EOFCONFIG' || exit 1
+mkdir -p "$project_path/configs" || exit 1
+cat > "$project_path/configs/config_001.json" <<'EOFCONFIG' || exit 1
 {
   "matrix_size": 3,
   "precision": "float64",
