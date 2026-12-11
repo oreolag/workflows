@@ -74,7 +74,7 @@ if [[ -n "$parsed_flags" ]]; then
 fi
 
 # assign flags
-name=${V[name]}
+name=${V[project]}
 
 # check on flags
 # ...

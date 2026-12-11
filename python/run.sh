@@ -71,7 +71,7 @@ if [[ -n "$parsed_flags" ]]; then
 fi
 
 # assign flags
-name=${V[name]}
+name=${V[project]}
 config=${V[config]}
 numa=${V[numa]:--}
 slurm=${V[slurm]:--}
@@ -108,7 +108,7 @@ fi
 # run using the project's prepared Python environment
 cd "$PROJECTS_PATH/$SUBCOMMAND/$name" || exit 1
 if [[ ! -x .venv/bin/python ]]; then
-  python3 "$ODEV_PATH/src/odev_messages.py" --error missing_prerequisite -- "odev build python --name $name"
+  python3 "$ODEV_PATH/src/odev_messages.py" --error missing_prerequisite -- "odev build python --project $name"
   exit 1
 fi
 # Resolve an index against existing files, independent of filename padding.

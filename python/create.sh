@@ -81,7 +81,7 @@ for field in "" ${mandatory_flags//,/ }; do
     done <<< "$parsed_flags"
   fi
 
-  name=${V[name]:--}
+  name=${V[project]:--}
   name="${name// /_}"
   if [[ "$name" != "-" && -d "$PROJECTS_PATH/$SUBCOMMAND/$name" ]]; then
     python3 "$ODEV_PATH/src/odev_messages.py" --error project_already_exists -- "$SUBCOMMAND/$name"
@@ -91,7 +91,7 @@ done
 
 # assign flags
 backend=${V[backend]:-local}
-name=${V[name]}
+name=${V[project]}
 push=${V[push]}
 
 # replace spaces with "_"

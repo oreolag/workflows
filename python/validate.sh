@@ -91,8 +91,8 @@ name="validate_$(python3 -c 'import uuid; print(uuid.uuid4().hex)')" || exit 1
 project_path="$PROJECTS_PATH/$SUBCOMMAND/$name"
 
 # create
-echo "odev create python --name $name --push 0"
-odev create python --name "$name" --push 0 || exit 1
+echo "odev create python --project $name --push 0"
+odev create python --project "$name" --push 0 || exit 1
 
 # Remove only this temporary local project, including after a later failure.
 trap 'rm -rf -- "$project_path"' EXIT
@@ -111,13 +111,13 @@ cat > "$project_path/config_001.json" <<'EOFCONFIG' || exit 1
 EOFCONFIG
 
 # build
-echo "odev build python --name $name"
-odev build python --name "$name" || exit 1
+echo "odev build python --project $name"
+odev build python --project "$name" || exit 1
 sleep 1
 
 # run
-echo "odev run python --name $name --config 1"
-odev run python --name "$name" --config 1 || exit 1
+echo "odev run python --project $name --config 1"
+odev run python --project "$name" --config 1 || exit 1
 sleep 1
 
 # print
