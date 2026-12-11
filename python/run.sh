@@ -141,7 +141,7 @@ print(matches[0])
 PYCONFIG
 )" || exit 1
 
-for file in matrix.py "$config"; do
+for file in main.py "$config"; do
   if [[ ! -f "$file" ]]; then
     python3 "$ODEV_PATH/src/odev_messages.py" --error file_not_found -- "$file"
     exit 1
@@ -155,4 +155,4 @@ if [[ "$slurm" != "-" ]]; then
     --controllers "$CMDB_PATH/slurm.yml" --hostname "$hostname"
 fi
 
-exec .venv/bin/python matrix.py --config "$config"
+exec .venv/bin/python main.py --config "$config"

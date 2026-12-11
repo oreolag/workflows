@@ -135,7 +135,7 @@ printf '%s\n' "$backend" > "$PROJECTS_PATH/$SUBCOMMAND/$name/BACKEND_NAME" || ex
 # copy the Python application template before the initial commit
 for template in "$ODEV_PATH/templates/python/"*; do
   [[ "$(basename "$template")" == "config_spec_slurm.json" ]] && continue
-  if [[ "$(basename "$template")" == "matrix.sbatch" && "$backend" != "slurm" ]]; then
+  if [[ "$(basename "$template")" == "main.sbatch" && "$backend" != "slurm" ]]; then
     continue
   fi
   cp -r "$template" "$PROJECTS_PATH/$SUBCOMMAND/$name/" || exit 1
