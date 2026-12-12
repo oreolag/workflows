@@ -157,6 +157,11 @@ if [[ "$slurm" != "-" ]]; then
     echo ""
   fi
 
+  # print configuration file
+  echo "${bold}Configuration file:${normal}"
+  cat "$config"
+  echo ""
+
   # run slurm job
   exec python3 "$ODEV_PATH/src/python_slurm_run.py" \
     --config "$config" --mode "$slurm" \
