@@ -60,8 +60,8 @@ print_both="0"
 # parse flags
 parsed_flags="$("$ODEV_PATH/src/cmd_parse.sh" --params "${flags[@]}" -- "$@")" || exit 1
 
-# run interactive prompt
-parsed_flags="$("$ODEV_PATH/src/cmd_prompt.sh" --required "$mandatory_flags" --params "${flags[@]}" -- "$parsed_flags")" || exit 1
+# ask for the project before checking its prerequisites
+parsed_flags="$("$ODEV_PATH/src/cmd_prompt.sh" --required "$mandatory_flags" --field project --params "${flags[@]}" -- "$parsed_flags")" || exit 1
 
 # read flags
 if [[ -n "$parsed_flags" ]]; then
@@ -73,7 +73,7 @@ fi
 
 # assign flags
 name=${V[project]}
-config=${V[config]}
+config=${V[config]:--}
 numa=${V[numa]:--}
 slurm=${V[slurm]:--}
 
@@ -106,12 +106,34 @@ if [[ ! -d "$PROJECTS_PATH/$SUBCOMMAND/$name" ]]; then
   exit 1
 fi
 
-# run using the project's prepared Python environment
+# check the project's prepared Python environment
 cd "$PROJECTS_PATH/$SUBCOMMAND/$name" || exit 1
 if [[ ! -x .venv/bin/python ]]; then
   python3 "$ODEV_PATH/src/odev_messages.py" --error missing_prerequisite -- "odev build python --project $name"
   exit 1
 fi
+# check that at least one experiment configuration has been created
+has_config=0
+for config_file in configs/config_*.json; do
+  if [[ -f "$config_file" && "$config_file" =~ ^configs/config_0*[1-9][0-9]*\.json$ ]]; then
+    has_config=1
+    break
+  fi
+done
+if [[ "$has_config" == "0" ]]; then
+  python3 "$ODEV_PATH/src/odev_messages.py" --error missing_prerequisite -- "odev create config --workflow python --project $name"
+  exit 1
+fi
+
+# ask for configuration only after the project is ready to run
+parsed_flags="$("$ODEV_PATH/src/cmd_prompt.sh" --required "$mandatory_flags" --field config --params "${flags[@]}" -- "$parsed_flags")" || exit 1
+while IFS='=' read -r k v; do
+  if [[ "$k" == "config" ]]; then
+    config="$v"
+  fi
+done <<< "$parsed_flags"
+
+# run using the project's prepared Python environment
 # Resolve an index against existing files, independent of filename padding.
 config="$(python3 - "$ODEV_PATH" "$config" <<'PYCONFIG'
 from pathlib import Path
