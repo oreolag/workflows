@@ -23,6 +23,7 @@ normal=$(tput sgr0)
 # constants
 CMDB_PATH="$(eval echo "$("$ODEV_PATH/src/read_yml.py" --db "$ODEV_PATH/vars.yml" paths cmdb)")"
 PROJECTS_PATH="$(python3 "$ODEV_PATH/src/odev_path.py" projects)" || exit 1
+TMP_PATH="$("$ODEV_PATH/src/read_yml.py" --db "$ODEV_PATH/vars.yml" paths tmp)"
 WORKFLOWS_PATH="$ODEV_PATH/submodules/workflows"
 WORKFLOWS_USER_PATH="$(python3 "$ODEV_PATH/src/odev_path.py" workflows)" || exit 1
 
@@ -149,10 +150,23 @@ for file in main.py "$config"; do
 done
 
 if [[ "$slurm" != "-" ]]; then
+  # print slurm.options
+  if [[ -f "$TMP_PATH/slurm.options" ]]; then
+    echo "${bold}Slurm options:${normal}"
+    cat "$TMP_PATH/slurm.options"
+    echo ""
+  fi
+
+  # run slurm job
   exec python3 "$ODEV_PATH/src/python_slurm_run.py" \
     --config "$config" --mode "$slurm" \
     --db "${CMDB_DB_FILE:-$CMDB_PATH/$hostname.yml}" \
     --controllers "$CMDB_PATH/slurm.yml" --hostname "$hostname"
 fi
+
+# print configuration file
+echo "${bold}Configuration file:${normal}"
+cat "$config"
+echo ""
 
 exec .venv/bin/python main.py --config "$config"
