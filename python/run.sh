@@ -227,13 +227,29 @@ if [[ "$slurm" != "-" ]]; then
     fi
     mkdir -p "$logs_path" || exit 1
 
-    exec sbatch "${slurm_options[@]}" \
+    # capture options before submission
+    submission_options="$(cat "$PROJECT_PATH/slurm.options")" || exit 1
+
+    # submit and capture the job ID
+    submission_result="$(sbatch --parsable "${slurm_options[@]}" \
       --job-name="$job_name" \
       --chdir="$working_directory" \
       --output="$logs_path/slurm-%j.out" \
       --error="$logs_path/slurm-%j.err" \
       --export=ALL \
-      main.sbatch "$config"
+      main.sbatch "$config")" || exit 1
+
+    # --parsable can return job_id;cluster_name
+    job_id="${submission_result%%;*}"
+    if [[ ! "$job_id" =~ ^[0-9]+$ ]]; then
+      python3 "$ODEV_PATH/src/odev_messages.py" --error invalid_value -- "sbatch job ID" "$submission_result" "numeric job ID"
+      exit 1
+    fi
+
+    # save the options as they were at submission time
+    printf '%s\n' "$submission_options" > "$logs_path/slurm-$job_id.submission" || exit 1
+    echo "Submitted batch job $job_id"
+    exit 0
   fi
 fi
 
