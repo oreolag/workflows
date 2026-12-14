@@ -98,7 +98,7 @@ name="${name// /_}"
 # ...
 
 # derived
-# ...
+PROJECT_PATH="$PROJECTS_PATH/$SUBCOMMAND/$name"
 
 # check if exists
 if [[ ! -d "$PROJECTS_PATH/$SUBCOMMAND/$name" ]]; then
@@ -172,10 +172,13 @@ for file in main.py "$config"; do
 done
 
 if [[ "$slurm" != "-" ]]; then
+  # refresh the project's slurm.options
+  #"$ODEV_PATH/src/slurm_options_add.sh" "$PROJECT_PATH" || exit 1
+
   # print slurm.options
-  if [[ -f "$TMP_PATH/slurm.options" ]]; then
+  if [[ -f "$PROJECT_PATH/slurm.options" ]]; then
     echo "${bold}Slurm options:${normal}"
-    cat "$TMP_PATH/slurm.options"
+    cat "$PROJECT_PATH/slurm.options"
     echo ""
   fi
 

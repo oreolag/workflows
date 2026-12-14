@@ -142,21 +142,24 @@ for template in "$ODEV_PATH/templates/python/"*; do
 done
 
 # Prepend Slurm questions to the application questions for this project only.
-if [[ "$backend" == "slurm" ]]; then
-  python3 - "$ODEV_PATH/templates/python/config_spec_slurm.json" \
-    "$PROJECTS_PATH/$SUBCOMMAND/$name/config_spec.json" <<'PYCONFIG' || exit 1
-import json
-from pathlib import Path
-import sys
+#if [[ "$backend" == "slurm" ]]; then
+#  python3 - "$ODEV_PATH/templates/python/config_spec_slurm.json" \
+#    "$PROJECTS_PATH/$SUBCOMMAND/$name/config_spec.json" <<'PYCONFIG' || exit 1
+#import json
+#from pathlib import Path
+#import sys
+#
+#slurm_path, project_path = map(Path, sys.argv[1:])
+#slurm_fields = json.loads(slurm_path.read_text())
+#python_fields = json.loads(project_path.read_text())
+#if slurm_fields.keys() & python_fields.keys():
+#    sys.exit("Slurm and Python configuration definitions must have distinct names.")
+#project_path.write_text(json.dumps({**slurm_fields, **python_fields}, indent=2) + "\n")
+#PYCONFIG
+#fi
 
-slurm_path, project_path = map(Path, sys.argv[1:])
-slurm_fields = json.loads(slurm_path.read_text())
-python_fields = json.loads(project_path.read_text())
-if slurm_fields.keys() & python_fields.keys():
-    sys.exit("Slurm and Python configuration definitions must have distinct names.")
-project_path.write_text(json.dumps({**slurm_fields, **python_fields}, indent=2) + "\n")
-PYCONFIG
-fi
+# add slurm.options
+"$ODEV_PATH/src/slurm_options_add.sh" "$PROJECT_PATH" || exit 1
 
 # push to GitHub
 if [ "$push" = "1" ]; then
