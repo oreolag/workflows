@@ -172,8 +172,28 @@ for file in main.py "$config"; do
 done
 
 if [[ "$slurm" != "-" ]]; then
+  # check on tools
+  tools=(srun)
+  [[ "$slurm" == "sbatch" ]] && tools+=(sbatch)
+  for tool in "${tools[@]}"; do
+    installed="$("$ODEV_PATH/src/required_tools_print.sh" "$ODEV_PATH" "$tool")" || exit 1
+    if [[ "$installed" == "0" ]]; then
+      python3 "$ODEV_PATH/src/odev_messages.py" --error missing_tool -- "$tool"
+      exit 1
+    fi
+  done
+
+  # check the machine's Slurm assignment
+  python3 "$ODEV_PATH/src/slurm_config_check.py" \
+    --controllers "$CMDB_PATH/slurm.yml" \
+    --db "${CMDB_DB_FILE:-$CMDB_PATH/$hostname.yml}" \
+    --hostname "$hostname" >/dev/null || exit 1
+
   # refresh the project's slurm.options
   #"$ODEV_PATH/src/slurm_options_add.sh" "$PROJECT_PATH" || exit 1
+
+  # read the project's Slurm resource options (defines the array slurm_options)
+  source "$ODEV_PATH/src/slurm_options_read.sh" "$PROJECT_PATH/slurm.options" || exit 1
 
   # print slurm.options
   if [[ -f "$PROJECT_PATH/slurm.options" ]]; then
@@ -187,11 +207,34 @@ if [[ "$slurm" != "-" ]]; then
   cat "$config"
   echo ""
 
-  # run slurm job
-  exec python3 "$ODEV_PATH/src/python_slurm_run.py" \
-    --config "$config" --mode "$slurm" \
-    --db "${CMDB_DB_FILE:-$CMDB_PATH/$hostname.yml}" \
-    --controllers "$CMDB_PATH/slurm.yml" --hostname "$hostname"
+  # odev-controlled Slurm settings
+  job_name="$SUBCOMMAND/$name"
+  working_directory="$PROJECT_PATH"
+  logs_path="$PROJECT_PATH/logs"
+
+  # run Slurm directly using the project's resource options
+  if [[ "$slurm" == "srun" ]]; then
+    exec srun "${slurm_options[@]}" \
+      --job-name="$job_name" \
+      --chdir="$working_directory" \
+      "$PROJECT_PATH/.venv/bin/python" "$PROJECT_PATH/main.py" \
+      --config "$PROJECT_PATH/$config"
+
+  elif [[ "$slurm" == "sbatch" ]]; then
+    if [[ ! -f main.sbatch ]]; then
+      python3 "$ODEV_PATH/src/odev_messages.py" --error file_not_found -- "main.sbatch"
+      exit 1
+    fi
+    mkdir -p "$logs_path" || exit 1
+
+    exec sbatch "${slurm_options[@]}" \
+      --job-name="$job_name" \
+      --chdir="$working_directory" \
+      --output="$logs_path/slurm-%j.out" \
+      --error="$logs_path/slurm-%j.err" \
+      --export=ALL \
+      main.sbatch "$config"
+  fi
 fi
 
 # print configuration file
