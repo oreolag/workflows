@@ -26,6 +26,9 @@ PROJECTS_PATH="$(python3 "$ODEV_PATH/src/odev_path.py" projects)" || exit 1
 WORKFLOWS_PATH="$ODEV_PATH/submodules/workflows"
 WORKFLOWS_USER_PATH="$(python3 "$ODEV_PATH/src/odev_path.py" workflows)" || exit 1
 
+# derived
+PROJECT_PATH="$PROJECTS_PATH/$SUBCOMMAND/$name"
+
 # check on users
 # ...
 
