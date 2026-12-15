@@ -68,7 +68,10 @@ odev run python --project example --config 1 --slurm sbatch
 The options file supplies resource requests for both modes; it is read as data.
 The workflow controls job name (`python/<project>`), working directory and logs.
 Batch submission creates `logs/` on first use and writes
-`slurm-<job-id>.out` and `slurm-<job-id>.err` there. Local and foreground output
+`main.config_001-<job-id>.out` and `main.config_001-<job-id>.err` for
+`configs/config_001.json`. The submitted resource options are captured in
+`main.config_001-<job-id>.opt`. The prefix follows the selected config filename.
+Local and foreground output
 remain in the terminal. `main.sbatch` has no resource directives; its `srun`
 launches the application within the batch allocation.
 
