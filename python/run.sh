@@ -212,14 +212,20 @@ if [[ "$slurm" != "-" ]]; then
   working_directory="$PROJECT_PATH"
   logs_path="$PROJECT_PATH/logs"
 
+  # set application command array for Slurm execution
+  slurm_application_command=(
+    "$PROJECT_PATH/.venv/bin/python"
+    "$PROJECT_PATH/main.py"
+    --config "$PROJECT_PATH/$config"
+  )
+
   # run Slurm directly using the project's resource options
   if [[ "$slurm" == "srun" ]]; then
-    exec srun "${slurm_options[@]}" \
-      --job-name="$job_name" \
-      --chdir="$working_directory" \
-      "$PROJECT_PATH/.venv/bin/python" "$PROJECT_PATH/main.py" \
-      --config "$PROJECT_PATH/$config"
-
+    # call slurm_srun.sh
+    exec "$ODEV_PATH/src/slurm_srun.sh" \
+      "$PROJECT_PATH" \
+      "$job_name" \
+      "${slurm_application_command[@]}"
   elif [[ "$slurm" == "sbatch" ]]; then
     if [[ ! -f main.sbatch ]]; then
       python3 "$ODEV_PATH/src/odev_messages.py" --error file_not_found -- "main.sbatch"
