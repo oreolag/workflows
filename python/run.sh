@@ -262,9 +262,9 @@ if [[ "$slurm" != "-" ]]; then
     # print Slurm job information
     get_worker
     echo "${bold}Slurm job:${normal}"
-    printf '  Job ID:     %s\n' "$job_id"
-    printf '  Worker:     %s\n' "$worker"
-    printf '  Submitted:  %s\n' "$(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+    printf 'Job ID:     %s\n' "$job_id"
+    printf 'Worker:     %s\n' "$worker"
+    printf 'Submitted:  %s\n' "$(date -u '+%Y-%m-%d %H:%M:%S UTC')"
     echo ""
 
     # print slurm.options
