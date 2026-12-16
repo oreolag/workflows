@@ -227,35 +227,30 @@ if [[ "$slurm" != "-" ]]; then
       "$job_name" \
       "${slurm_application_command[@]}"
   elif [[ "$slurm" == "sbatch" ]]; then
+    # check on main.sbatch
     if [[ ! -f main.sbatch ]]; then
       python3 "$ODEV_PATH/src/odev_messages.py" --error file_not_found -- "main.sbatch"
       exit 1
     fi
-    log_prefix="main.$(basename "$config" .json)"
-    mkdir -p "$logs_path" || exit 1
 
-    # capture options before submission
-    submission_options="$(cat "$PROJECT_PATH/slurm.options")" || exit 1
+    # call slurm_sbatch and capture the job ID
+    job_id="$("$ODEV_PATH/src/slurm_sbatch.sh" \
+      "$PROJECT_PATH" \
+      "$job_name" \
+      "$config" \
+      "${slurm_application_command[@]}")" || exit 1
 
-    # submit and capture the job ID
-    submission_result="$(sbatch --parsable "${slurm_options[@]}" \
-      --job-name="$job_name" \
-      --chdir="$working_directory" \
-      --output="$logs_path/$log_prefix-%j.out" \
-      --error="$logs_path/$log_prefix-%j.err" \
-      --export=ALL \
-      main.sbatch "$config")" || exit 1
-
-    # --parsable can return job_id;cluster_name
-    job_id="${submission_result%%;*}"
+    # check the returned job ID
     if [[ ! "$job_id" =~ ^[0-9]+$ ]]; then
-      python3 "$ODEV_PATH/src/odev_messages.py" --error invalid_value -- "sbatch job ID" "$submission_result" "numeric job ID"
+      python3 "$ODEV_PATH/src/odev_messages.py" --error invalid_value -- "sbatch job ID" "$job_id" "numeric job ID"
       exit 1
     fi
 
-    # save the options as they were at submission time
-    printf '%s\n' "$submission_options" > "$logs_path/$log_prefix-$job_id.opt" || exit 1
-    echo "Submitted batch job $job_id"
+    # save slurm.options after submission
+    "$ODEV_PATH/src/slurm_options_write.sh" "$PROJECT_PATH" "$config" "$job_id" || exit 1
+
+    # print the job ID
+    echo "Submitted batch job ${bold}${job_id}${normal}"
     exit 0
   fi
 fi
