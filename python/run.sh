@@ -27,6 +27,16 @@ TMP_PATH="$("$ODEV_PATH/src/read_yml.py" --db "$ODEV_PATH/vars.yml" paths tmp)"
 WORKFLOWS_PATH="$ODEV_PATH/submodules/workflows"
 WORKFLOWS_USER_PATH="$(python3 "$ODEV_PATH/src/odev_path.py" workflows)" || exit 1
 
+# functions
+get_worker() {
+  worker="$(scontrol show job "$job_id" --oneliner 2>/dev/null |
+    sed -n 's/.* NodeList=\([^ ]*\).*/\1/p')" || worker="unavailable"
+  case "$worker" in
+    "(null)"|"None") worker="pending" ;;
+    "") worker="unavailable" ;;
+  esac
+}
+
 # check on users
 # ...
 
@@ -196,16 +206,16 @@ if [[ "$slurm" != "-" ]]; then
   source "$ODEV_PATH/src/slurm_options_read.sh" "$PROJECT_PATH/slurm.options" || exit 1
 
   # print slurm.options
-  if [[ -f "$PROJECT_PATH/slurm.options" ]]; then
-    echo "${bold}Slurm options:${normal}"
-    cat "$PROJECT_PATH/slurm.options"
-    echo ""
-  fi
+  #if [[ -f "$PROJECT_PATH/slurm.options" ]]; then
+  #  echo "${bold}Slurm options:${normal}"
+  #  cat "$PROJECT_PATH/slurm.options"
+  #  echo ""
+  #fi
 
   # print configuration file
-  echo "${bold}Configuration file:${normal}"
-  cat "$config"
-  echo ""
+  #echo "${bold}Configuration file:${normal}"
+  #cat "$config"
+  #echo ""
 
   # odev-controlled Slurm settings
   job_name="$SUBCOMMAND/$name"
@@ -249,8 +259,26 @@ if [[ "$slurm" != "-" ]]; then
     # save slurm.options after submission
     "$ODEV_PATH/src/slurm_options_write.sh" "$PROJECT_PATH" "$config" "$job_id" || exit 1
 
-    # print the job ID
-    echo "Submitted batch job ${bold}${job_id}${normal}"
+    # print Slurm job information
+    get_worker
+    echo "${bold}Slurm job:${normal}"
+    printf '  Job ID:     %s\n' "$job_id"
+    printf '  Worker:     %s\n' "$worker"
+    printf '  Submitted:  %s\n' "$(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+    echo ""
+
+    # print slurm.options
+    if [[ -f "$PROJECT_PATH/slurm.options" ]]; then
+      echo "${bold}Slurm options:${normal}"
+      cat "$PROJECT_PATH/slurm.options"
+      echo ""
+    fi
+
+    # print configuration file
+    echo "${bold}Configuration file:${normal}"
+    cat "$config"
+    echo ""
+
     exit 0
   fi
 fi
