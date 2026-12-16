@@ -257,7 +257,11 @@ if [[ "$slurm" != "-" ]]; then
     fi
 
     # save slurm.options after submission
-    "$ODEV_PATH/src/slurm_options_write.sh" "$PROJECT_PATH" "$config" "$job_id" || exit 1
+    "$ODEV_PATH/src/slurm_options_write.sh" "$PROJECT_PATH" "$config" "$job_id" || {
+      echo "${bold}Slurm job:${normal}" >&2
+      printf 'Job ID:     %s\n' "$job_id" >&2
+      exit 1
+    }
 
     # print Slurm job information
     get_worker
